@@ -23,6 +23,8 @@ services:
     ports:
       - ${PG_ADMIN_PORT:-8082}:80
 
+    volumes:
+      - pg-admin-data:/var/lib/pgadmin
     networks:
       - local-postgres-network
     environment:
@@ -51,6 +53,12 @@ volumes:
       type: none
       o: bind
       device: ${PGUS_BACKUP_DIRECTORY}
+  pg-admin-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PGADMIN_DATA_DIRECTORY}
 
 networks:
   local-postgres-network:
