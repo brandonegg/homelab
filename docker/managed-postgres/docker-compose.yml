@@ -1,0 +1,56 @@
+name: pg-manager
+
+services:
+  postgres:
+    image: postgres:${VERSION:-latest}
+    restart: always
+    shm_size: 128mb
+
+    ports:
+      - ${PORT:-5432}:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - local-postgres-network
+    environment:
+      POSTGRES_PASSWORD: ${ADMIN_PASSWORD}
+
+  pg-admin:
+    image: dpage/pgadmin4:latest
+    depends_on:
+      - postgres
+    restart: always
+    ports:
+      - ${PG_ADMIN_PORT:-8082}:80
+
+    networks:
+      - local-postgres-network
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PG_ADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+
+  postgresus:
+    container_name: postgresus
+    depends_on:
+      - postgres
+    image: rostislavdugin/postgresus:latest
+    restart: unless-stopped
+
+    networks:
+      - local-postgres-network
+    ports:
+      - "${PGUS_PORT:-4005}:4005"
+    volumes:
+      - postgresus-backup-data:/postgresus-data
+
+volumes:
+  postgres_data:
+  postgresus-backup-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PGUS_BACKUP_DIRECTORY}
+
+networks:
+  local-postgres-network:
