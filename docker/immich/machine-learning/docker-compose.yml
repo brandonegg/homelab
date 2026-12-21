@@ -5,13 +5,37 @@ services:
     ports:
       - 3003:3003
     volumes:
-      - model-cache:/cache
+      - immich-model-cache:/cache
     env_file:
       - .env
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
+    restart: always
+    healthcheck:
+      disable: false
+
+  noodle-gallery-machine-learning:
+    container_name: noodle_gallery_machine_learning
+    # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
+    # Example tag: ${IMMICH_VERSION:-release}-cuda
+    image: ghcr.io/open-noodle/gallery-ml:${NOODLE_GALLERY_VERSION:-release}
+    # extends: # uncomment this section for hardware acceleration - see https://docs.opennoodle.de/features/ml-hardware-acceleration
+    #   file: hwaccel.ml.yml
+    #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
+    ports:
+      - 4003:3003
+    volumes:
+      - noodle-gallery-model-cache:/cache
+    env_file:
+      - .env
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
     restart: always
     healthcheck:
       disable: false
 
 volumes:
-  model-cache:
+  immich-model-cache:
     name: immich_machine_learning_model_cache
+  noodle-gallery-model-cache:
+    name: noode_gallery_machine_learning_model_cache
